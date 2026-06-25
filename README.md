@@ -68,6 +68,6 @@ Devuelve una lista de productos similares con su detalle (id, name, price, avail
 
 - Java 21
 - Spring Boot 4.1
-- Apache HttpClient5
+- RestClient + Apache HttpClient5
 - JUnit 5 + Mockito
 - Ejecución paralela con CompletableFuture
