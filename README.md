@@ -64,10 +64,45 @@ Devuelve una lista de productos similares con su detalle (id, name, price, avail
 - **Integración**: Controller con WireMock simulando APIs externas
 - **Carga**: vía k6 con los escenarios del test
 
+## Ejecución
+
+### Prerrequisitos
+- Java 21
+- Docker (para los mocks)
+
+### Levantar mocks
+```bash
+cd backendDevTest-main
+docker-compose up -d simulado influxdb grafana
+```
+
+### Iniciar la app
+```bash
+cd app
+mvn spring-boot:run
+```
+
+### Probar
+```bash
+curl http://localhost:5000/product/1/similar
+```
+
+### Ejecutar tests
+```bash
+mvn test
+```
+
+### Ejecutar test de carga (k6)
+```bash
+cd backendDevTest-main
+docker-compose run --rm k6 run scripts/test.js
+```
+
 ## Stack Tecnológico
 
 - Java 21
 - Spring Boot 4.1
 - RestClient + Apache HttpClient5
 - JUnit 5 + Mockito
+- WireMock
 - Ejecución paralela con CompletableFuture

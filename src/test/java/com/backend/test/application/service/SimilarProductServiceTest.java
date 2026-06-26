@@ -2,6 +2,7 @@ package com.backend.test.application.service;
 
 import com.backend.test.domain.model.ProductDetail;
 import com.backend.test.domain.port.ProductRepository;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -11,6 +12,8 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.http.HttpStatus;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
@@ -25,8 +28,14 @@ public class SimilarProductServiceTest {
     @Mock
     private ProductRepository productRepository;
 
-    @InjectMocks
     private SimilarProductService similarProductService;
+
+    private final ExecutorService executorService = Executors.newFixedThreadPool(2);
+
+    @BeforeEach
+    void setUp() {
+        similarProductService = new SimilarProductService(productRepository, executorService);
+    }
 
     @Test
     void shouldReturnAllSimillarProducts() {

@@ -3,6 +3,7 @@ package com.backend.test.infrastructure.adapter.outbound;
 import com.backend.test.domain.exception.ProductNotFoundException;
 import com.backend.test.domain.model.ProductDetail;
 import com.backend.test.domain.port.ProductRepository;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -34,12 +35,19 @@ public class ProductRestClient implements ProductRepository {
 
     /**
      * Llama a GET /product/{productId} para obtener el detalle de un producto.
+     * Protegido con CircuitBreaker: si hay 3 fallos en 5 llamadas, abre el circuito 10s.
      */
     @Override
+    @CircuitBreaker(name = "productService", fallbackMethod = "fallback")
     public ProductDetail findById(String id) {
         return restClient.get()
                 .uri("/product/{productId}", id)
                 .retrieve()
                 .body(ProductDetail.class);
+    }
+
+    /** Fallback del CircuitBreaker: devuelve null para que el servicio ignore el fallo */
+    public ProductDetail fallback(String id, Exception e) {
+        return null;
     }
 }
